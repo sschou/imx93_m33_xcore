@@ -1,0 +1,29 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+BreakBeforeBraces: Linux
+ColumnLimit: 100
+
+SortIncludes: true
+IncludeBlocks: Regroup
+IncludeCategories:
+  # Group 1: Pure C Standard Library headers
+  - Regex:           '^<(assert|complex|ctype|errno|fenv|float|inttypes|iso646|limits|locale|math|setjmp|signal|stdalign|stdarg|stdatomic|stdbool|stddef|stdint|stdio|stdlib|stdnoreturn|string|tgmath|threads|time|uchar|wchar|wctype)\.h>'
+    Priority:        1
+    SortPriority:    1
+
+  # Group 2: Zephyr RTOS headers
+  - Regex:           '^<zephyr/.*'
+    Priority:        2
+    SortPriority:    2
+
+  # Group 3: Project Include Path / Third-party (e.g., <sensor.h>, <pb_decode.h>)
+  - Regex:           '^<.*'
+    Priority:        3
+    SortPriority:    3
+
+  # Group 4: Local project headers using double quotes (e.g., "src/proto/bme280.pb.h")
+  - Regex:           '^".*'
+    Priority:        4
+    SortPriority:    4

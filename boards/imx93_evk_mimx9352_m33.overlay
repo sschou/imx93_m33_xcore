@@ -1,0 +1,85 @@
+/ {
+	chosen {
+		zephyr,canbus = &flexcan2;
+		/*
+		* shared memory reserved for the inter-processor communication
+		*/
+		zephyr,ipc_shm = &shmem;
+		zephyr,ipc_rsc_table = &rsc_table;
+		zephyr,ipc = &mailbox0;
+	};
+
+	soc {
+		flexcan2: can@425b0000 {
+			compatible = "nxp,flexcan";
+			reg = <0x425b0000 DT_SIZE_K(64)>;
+			interrupts = <51 0>, <52 0>;
+			interrupt-names = "common", "error";
+			clocks = <&ccm IMX_CCM_CAN2_CLK 0x68 14>;
+			clock-names = "clksrc0";
+			clk-source = <0>;
+			number-of-mb = <96>;
+			status = "disabled";
+		};
+
+		lpspi3: spi@42550000 {
+			compatible = "nxp,lpspi";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			reg = <0x42550000 0x4000>;
+			interrupts = <65 0>;
+			clocks = <&ccm IMX_CCM_LPSPI3_CLK 0x6c 4>;
+			tx-fifo-size = <8>;
+			rx-fifo-size = <8>;
+			status = "disabled";
+		};
+	};
+
+	/* shared memory for virtio and rpmsg.  Must align with Linux DT */
+	shmem: memory@a8000000 {
+		compatible = "mmio-sram";
+		reg = <0xa8000000 0x500000>;
+	};
+
+	/* resource table to allow rpmsg init info between cores */
+	rsc_table: memory@2001e000 {
+		compatible = "mmio-sram";
+		reg = <0x2001e000 0x100>;
+	};
+
+	mailbox0: mailbox {
+		compatible = "zephyr,mbox-ipm";
+		mboxes = <&mu1 1>, <&mu1 1>;
+		mbox-names = "tx", "rx";
+	};
+};
+
+/* for communiction with other nodes */
+&flexcan2 {
+	status = "okay";
+	pinctrl-0 = <&flexcan2_default>;
+	pinctrl-names = "default";
+};
+
+/* mailbox for communicate with Linux running on CA55 core via virtio and rpmsg */
+&mu1 {
+	status = "okay";
+};
+
+/* for control spi flash */
+&lpspi3 {
+	status = "okay";
+	pinctrl-0 = <&spi3_default>;
+	pinctrl-names = "default";
+
+	w25q128jv: w25q128jv@0 {
+		compatible = "jedec,spi-nor";
+		reg = <0>;
+		spi-max-frequency = <DT_FREQ_M(10)>;
+		size = <DT_SIZE_M(128)>;
+		jedec-id = [ef 40 18];
+		has-dpd;
+		status = "okay";
+	};
+};
+

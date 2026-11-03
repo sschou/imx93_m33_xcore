@@ -1,0 +1,3 @@
+[submodule "libs/isotp-c"]
+	path = libs/isotp-c
+	url = git@github.com:SimonCahill/isotp-c.git

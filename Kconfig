@@ -1,0 +1,7 @@
+config LOG
+	default y
+
+config LOG_PRINTK
+	default y
+
+source "Kconfig.zephyr"
