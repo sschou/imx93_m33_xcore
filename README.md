@@ -1,4 +1,18 @@
-# CM33 application layers
+# imx93_m33_xcore
+
+Zephyr M33 supervisor and CAN bridge firmware for i.MX93.
+
+This repository is one part of a larger workspace. To build it, use the
+workspace repo: <workspace-repo-url>
+
+This is a demonstration project and is not actively maintained. Questions,
+feedback, and bug reports are welcome, but there is no guarantee that issues
+will be addressed or pull requests merged.
+
+The source code was written by the author. Function header documentation was generated 
+with an LLM (Claude) and reviewed by the author.
+
+## Application layers
 
 | Layer | Path | Target |
 |---|---|---|
@@ -6,33 +20,54 @@
 | Middleware | `src/middleware` | `middleware` |
 | Driver | `src/drivers` | `drivers` |
 
-- Each layer exposes public headers in its own `include/`; private headers sit beside the sources.
-- A layer includes headers only from the layer below it. `src/main.c` wires the layers together.
-- Adding a module: put the file in its layer and add it to that layer's `CMakeLists.txt`.
+- Each layer exposes public headers in its own `include/`; private headers
+  sit beside the sources.
+- A layer includes headers only from the layer below it. `src/main.c` wires
+  the layers together.
+- Adding a module: put the file in its layer and add it to that layer's
+  `CMakeLists.txt`.
 
-# Build
+## Build
+
+Set up the workspace first:
+
 ```shell
-source <zephyr>/.venv/bin/activate
-cd <project folder>/imx93_m33_xcore/
+west init -m <workspace-repo-url> --mf pinned-manifest.yml
+west update
+```
+
+Then, from the workspace root:
+
+```shell
+source zephyr/.venv/bin/activate
+cd projects/imx93_m33_xcore
 west build -b imx93_evk/mimx9352/m33 -d ./build ./
 ```
 
-- activate the Zephyr Python virtual environment, which provides `west`
-- change to the application folder `imx93_m33_xcore`
-- build the Zephyr image for the `imx93_evk/mimx9352/m33` board target and the build artifacts are located in 
-  `./build` folder.
+- Activate the Zephyr Python virtual environment, which provides `west`.
+  See the workspace README for how to create it and which SDK version to
+  install.
+- Change to the application folder.
+- Build the image for the `imx93_evk/mimx9352/m33` board target. Build
+  artifacts are placed in `./build`.
 
-The final image for running from U-Boot is located in the `build/zephyr` folder and is called `zephyr.bin`.
-If booting from Linux, the image is called `zephyr_fixed.elf` instead. It fixes the ELF file
-segment name inconsistency.
+Output images, in `build/zephyr`:
 
-# Run
+| File | Use |
+|---|---|
+| `zephyr.bin` | Loading from U-Boot |
+| `zephyr_fixed.elf` | Loading from Linux remoteproc. Fixes the ELF segment name inconsistency in the original ELF file. |
 
-## From U-Boot
+The image must fit in the 128 KB ITCM window (`0x20000` bytes). The U-Boot
+copy step below transfers exactly that much, so a larger image would not be
+copied in full.
 
-Under the normal boot flow, U-Boot loads the image from storage automatically. The steps below are for loading it manually, for example during development.
+## Run
 
-### Load from external storage (USB)
+The steps below load the image manually, for example during development.
+
+### From U-Boot
+
 ```shell
 usb start
 load usb 0:1 0x80000000 /zephyr.bin
@@ -40,22 +75,24 @@ cp.b 0x80000000 0x201e0000 0x20000
 bootaux 0x0ffe0000 0
 ```
 
-- enable USB
-- load `zephyr.bin` from the USB storage into memory address `0x80000000`
-- copy the image from DDR to the M33 core memory region (ITCM).
-  The address `0x201e0000` is the system bus address used by the A55 (where U-Boot runs)
-  to access the exact same physical memory that the M33 sees as ITCM at `0x0ffe0000`
-- U-Boot starts auxiliary core 0 (the M33) by reading its initial stack pointer
-  and reset vector from the M33's ITCM address `0x0ffe0000`
+- Enable USB.
+- Load `zephyr.bin` from the USB storage into memory address `0x80000000`.
+- Copy the image from DDR to the M33 core memory region (ITCM). The address
+  `0x201e0000` is the system bus address the A55 (where U-Boot runs) uses to
+  reach the same physical memory that the M33 sees as ITCM at `0x0ffe0000`.
+- U-Boot starts auxiliary core 0 (the M33), reading its initial stack
+  pointer and reset vector from the M33's ITCM address `0x0ffe0000`.
 
 ### From Linux
+
 ```shell
 cat /sys/class/remoteproc/remoteproc0/state
 echo zephyr_fixed.elf > /sys/class/remoteproc/remoteproc0/firmware
 echo "start" > /sys/class/remoteproc/remoteproc0/state
 ```
 
-- check the remoteproc state (can be skipped)
-- set the M33 image name to `zephyr_fixed.elf`. The file must be in ELF format.
-  The default location for this file is `/lib/firmware` unless you specify otherwise.
-- change the remoteproc state to load the image file and start the M33.
+- Check the remoteproc state (can be skipped).
+- Set the M33 image name to `zephyr_fixed.elf`. The file must be in ELF
+  format. The default location is `/lib/firmware` unless you specify
+  otherwise.
+- Change the remoteproc state to load the image and start the M33.
