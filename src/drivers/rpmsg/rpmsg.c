@@ -1,6 +1,18 @@
+/*
+ * Copyright (c) 2020, STMICROELECTRONICS
+ * Copyright (c) 2026, Steve Chou
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * @file rpmsg.c
- * @brief RPMsg driver between the M33 core and the A55 (Linux) core, based on OpenAMP.
+ * @brief RPMsg driver between the M33 core and the A55 (Linux) core,
+ *        based on OpenAMP.
+ *
+ * Platform and virtio device setup are adapted from the Zephyr sample
+ * samples/subsys/ipc/openamp_rsc_table. Modified: split into a driver API
+ * with two endpoints and per-channel receive callbacks.
  */
 
 #include "rpmsg_drv.h"

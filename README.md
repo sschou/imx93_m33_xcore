@@ -9,8 +9,9 @@ This is a demonstration project and is not actively maintained. Questions,
 feedback, and bug reports are welcome, but there is no guarantee that issues
 will be addressed or pull requests merged.
 
-The source code was written by the author. Function header documentation was generated 
-with an LLM (Claude) and reviewed by the author.
+The architecture and source code are by the author. An LLM (Claude)
+assisted with some refactoring and generated function header documentation;
+both were reviewed by the author.
 
 ## Application layers
 
@@ -96,3 +97,20 @@ echo "start" > /sys/class/remoteproc/remoteproc0/state
   format. The default location is `/lib/firmware` unless you specify
   otherwise.
 - Change the remoteproc state to load the image and start the M33.
+
+
+## Third-party code
+
+| File | Origin | License |
+|---|---|---|
+| `src/drivers/rpmsg/rpmsg.c` | Platform and virtio setup adapted from Zephyr `samples/subsys/ipc/openamp_rsc_table` | Apache-2.0 |
+
+Files listed above keep their original license headers. The firmware image
+also links Zephyr (Apache-2.0) and OpenAMP (BSD-3-Clause), so a prebuilt
+binary is not MIT-only.
+
+## License
+
+MIT for the author's own code, see `LICENSE`. Third-party code keeps its
+original license, see `LICENSES/`.
+
